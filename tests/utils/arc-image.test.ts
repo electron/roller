@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { currentWindowsImage, currentLinuxImages } from '../../src/utils/arc-image.js';
-
-const windowsImageContent =
-  '${registry_name}.azurecr.io/win-actions-runner:main-abcdef0@sha256:1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef';
+import { currentLinuxImages } from '../../src/utils/arc-image.js';
 
 const linuxImageContent = `containers:
                   - name: runner
@@ -20,12 +17,6 @@ const linuxImageContent = `containers:
 const invalidLinuxContent = `{{- if eq .cpuArch "amd64" }}\nimage: something-else\n{{- else }}\nimage: something-else\n`;
 
 describe('arc-image utils', () => {
-  it('should extract the current Windows image', () => {
-    expect(currentWindowsImage(windowsImageContent)).toBe(
-      '${registry_name}.azurecr.io/win-actions-runner:main-abcdef0@sha256:1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef',
-    );
-  });
-
   it('should extract both linux images', () => {
     const images = currentLinuxImages(linuxImageContent);
     expect(images.amd64).toBe(

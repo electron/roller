@@ -69,7 +69,6 @@ export const NO_BACKPORT = 'no-backport';
 export const ARC_RUNNER_ENVIRONMENTS = {
   prod: 'terraform/modules/arc/argo_runners_template.tmpl',
 };
-export const WINDOWS_DOCKER_IMAGE_NAME = 'windows-actions-runner';
 
 // Build-images Chromium deps configuration
 export const BUILD_IMAGES_INSTALL_DEPS_FILE = 'tools/install-deps.sh';
