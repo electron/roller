@@ -3,7 +3,6 @@ import { MAIN_BRANCH, REPOS } from '../constants.js';
 import { getContent } from './github-utils.js';
 import { getOctokit } from './octokit.js';
 
-const WINDOWS_RUNNER_REGEX = /ARG RUNNER_VERSION=([\d.]+)/;
 const WINDOWS_IMAGE_REGEX =
   /\$\{registry_name\}\.azurecr\.io\/win-actions-runner:main-[a-f0-9]{7}@sha256:[a-f0-9]{64}/;
 const LINUX_IMAGE_REGEX =
@@ -39,10 +38,6 @@ export const currentLinuxImages = (content: string) => {
     };
   }
 };
-
-export async function getCurrentWindowsRunnerVersion(content: string) {
-  return content.match(WINDOWS_RUNNER_REGEX)?.[1];
-}
 
 export const didFileChangeBetweenShas = async (file: string, sha1: string, sha2: string) => {
   const octokit = await getOctokit();
