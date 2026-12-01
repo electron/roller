@@ -23,9 +23,6 @@ const archDigests = {
   arm64: '2.325.0@sha256:arm64digest',
 };
 
-const newWinDockerFile = 'ARG RUNNER_VERSION=2.325.0';
-const oldWinDockerFile = 'ARG RUNNER_VERSION=2.324.0';
-
 const oldLinuxImages = {
   amd64: '2.324.0@sha256:oldamd64',
   arm64: '2.324.0@sha256:oldarm64',
@@ -62,14 +59,10 @@ beforeEach(() => {
     latestVersion,
   });
   vi.mocked(arcImage.getFileContent).mockImplementation(async (_octokit: any, file: string) => {
-    if (file === constants.WINDOWS_DOCKER_FILE) return mockFileContent(oldWinDockerFile);
     if (file === constants.ARC_RUNNER_ENVIRONMENTS.prod)
       return mockFileContent(generateFileContent(oldLinuxImages));
     return mockFileContent('');
   });
-  vi.mocked(arcImage.getCurrentWindowsRunnerVersion).mockImplementation(
-    async (raw: string) => raw.match(/([\d.]+)/)?.[1] || '',
-  );
   vi.mocked(arcImage.currentLinuxImages).mockImplementation((raw: string) => {
     if (raw.includes('oldamd64')) return oldLinuxImages;
     return newLinuxImages;
@@ -78,48 +71,8 @@ beforeEach(() => {
 });
 
 describe('rollActionsRunner', () => {
-  it('should update both linx and windows if version is outdated', async () => {
-    await rollActionsRunner();
-    expect(rollInfraModule.rollInfra).toHaveBeenCalledTimes(2);
-    expect(rollInfraModule.rollInfra).toHaveBeenNthCalledWith(
-      1,
-      'prod/actions-runner',
-      'github actions runner images',
-      latestVersion,
-      constants.WINDOWS_DOCKER_FILE,
-      newWinDockerFile,
-    );
-    expect(rollInfraModule.rollInfra).toHaveBeenNthCalledWith(
-      2,
-      'prod/actions-runner',
-      'github actions runner images',
-      latestVersion,
-      constants.ARC_RUNNER_ENVIRONMENTS.prod,
-      newLinuxFileContent,
-    );
-  });
-
-  it('should update windows runner if version is outdated', async () => {
-    vi.mocked(arcImage.getFileContent).mockImplementation(async (_octokit: any, file: string) => {
-      if (file === constants.WINDOWS_DOCKER_FILE) return mockFileContent(oldWinDockerFile);
-      if (file === constants.ARC_RUNNER_ENVIRONMENTS.prod)
-        return mockFileContent(newLinuxFileContent);
-      return mockFileContent('');
-    });
-    await rollActionsRunner();
-    expect(rollInfraModule.rollInfra).toHaveBeenCalledTimes(1);
-    expect(rollInfraModule.rollInfra).toHaveBeenCalledWith(
-      'prod/actions-runner',
-      'github actions runner images',
-      latestVersion,
-      constants.WINDOWS_DOCKER_FILE,
-      newWinDockerFile,
-    );
-  });
-
   it('should update linux images if digests are outdated', async () => {
     vi.mocked(arcImage.getFileContent).mockImplementation(async (_octokit: any, file: string) => {
-      if (file === constants.WINDOWS_DOCKER_FILE) return mockFileContent(newWinDockerFile);
       if (file === constants.ARC_RUNNER_ENVIRONMENTS.prod)
         return mockFileContent(oldLinuxFileContent);
       return mockFileContent('');
@@ -138,14 +91,10 @@ describe('rollActionsRunner', () => {
 
   it('should skip update if everything is up-to-date', async () => {
     vi.mocked(arcImage.getFileContent).mockImplementation(async (_octokit: any, file: string) => {
-      if (file === constants.WINDOWS_DOCKER_FILE) return mockFileContent(newWinDockerFile);
       if (file === constants.ARC_RUNNER_ENVIRONMENTS.prod)
         return mockFileContent(newLinuxFileContent);
       return mockFileContent('');
     });
-    vi.mocked(arcImage.getCurrentWindowsRunnerVersion).mockImplementation(
-      async (raw: string) => latestVersion,
-    );
     vi.mocked(arcImage.currentLinuxImages).mockImplementation((raw: string) => newLinuxImages);
     await rollActionsRunner();
     expect(rollInfraModule.rollInfra).not.toHaveBeenCalled();

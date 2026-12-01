@@ -1,14 +1,10 @@
 import debug from 'debug';
 
-import { WINDOWS_DOCKER_FILE, ARC_RUNNER_ENVIRONMENTS } from './constants.js';
+import { ARC_RUNNER_ENVIRONMENTS } from './constants.js';
 import { getOctokit } from './utils/octokit.js';
 
 import { getLatestRunnerImages } from './utils/get-latest-runner-images.js';
-import {
-  getCurrentWindowsRunnerVersion,
-  getFileContent,
-  currentLinuxImages,
-} from './utils/arc-image.js';
+import { getFileContent, currentLinuxImages } from './utils/arc-image.js';
 import { rollInfra } from './utils/roll-infra.js';
 
 export async function rollActionsRunner() {
@@ -22,20 +18,6 @@ export async function rollActionsRunner() {
   if (latestVersion === '') {
     d('No latest version found for github actions runner, exiting...');
     return;
-  }
-
-  const windowsDockerFile = await getFileContent(octokit, WINDOWS_DOCKER_FILE);
-  const currentWindowsRunnerVersion = await getCurrentWindowsRunnerVersion(windowsDockerFile.raw);
-  if (currentWindowsRunnerVersion !== latestVersion) {
-    d(`Runner version ${currentWindowsRunnerVersion} is outdated, updating to ${latestVersion}.`);
-    const newDockerFile = windowsDockerFile.raw.replace(currentWindowsRunnerVersion, latestVersion);
-    await rollInfra(
-      `prod/actions-runner`,
-      'github actions runner images',
-      latestVersion,
-      WINDOWS_DOCKER_FILE,
-      newDockerFile,
-    );
   }
 
   for (const arcEnv of Object.keys(ARC_RUNNER_ENVIRONMENTS)) {
